@@ -2644,7 +2644,10 @@ function menfessSend(p){
 (function(){
   $('#mf-list').innerHTML='<li class="empty">Di versi GitHub, menfess diterima lewat layanan formulir (misalnya Formspree) ke email admin, bukan dibaca di sini.</li>';$('#mf-n').hidden=true;$('#mf-manual').hidden=false;
   $('#adminbtn').hidden=false;setAdmin(false);
-  fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!GH.ok)applyData(d)}).catch(function(){});
+  var hm=location.hostname.match(/^([^.]+)\.github\.io$/i),seg=location.pathname.split('/').filter(Boolean)[0];
+  function viaApi(){return fetch('https://api.github.com/repos/'+hm[1]+'/'+seg+'/contents/data.json',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  function viaFile(){return fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  (hm&&seg&&!/\.html?$/i.test(seg)?viaApi().catch(viaFile):viaFile()).then(function(d){if(!GH.ok)applyData(d)}).catch(function(){});
 })();
 
 /* =============== tema =============== */
